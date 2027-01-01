@@ -88,6 +88,110 @@
     "comfort_high": "Cómodo",
     "rank_change": "Cambio de posición",
     "no_ratings": "No se han enviado valoraciones emocionales.",
-    "select_rating": "Selecciona un valor para responder"
+    "select_rating": "Selecciona un valor para responder",
+    "reflection_report": "Reflexión personal",
+    "emotional_snapshot": "Tu estado emocional según tus respuestas",
+    "symbolic_themes": "Temas simbólicos",
+    "theme_combination": "Temas en conjunto",
+    "personal_questions": "Preguntas para ti",
+    "reflection_practices": "Pequeñas prácticas de reflexión",
+    "methodology_sources": "Metodología y fuentes"
+  },
+  "interpretation": {
+    "themes": {
+      "blue": [
+        "Calma y conexión",
+        "El azul evoca agua tranquila, descanso y conexión en la simbología habitual.",
+        "¿Dónde encajaría un poco más de calma o conexión en tu día?"
+      ],
+      "green": [
+        "Crecimiento y autonomía",
+        "El verde sugiere crecimiento y naturaleza; la autonomía es un tema adicional de reflexión.",
+        "¿Qué decisión o límite te gustaría aclarar?"
+      ],
+      "red": [
+        "Energía y acción",
+        "El rojo suele asociarse con emociones intensas y actividad.",
+        "¿A qué te gustaría dedicar tu energía hoy?"
+      ],
+      "yellow": [
+        "Posibilidades y curiosidad",
+        "El amarillo evoca luz solar y nuevas posibilidades como tema simbólico.",
+        "¿Qué esperas con ilusión, por pequeño que sea?"
+      ],
+      "violet": [
+        "Imaginación y expresión",
+        "El violeta puede inspirar una reflexión sobre creatividad y expresión.",
+        "¿Qué te gustaría expresar o explorar?"
+      ],
+      "brown": [
+        "Comodidad y arraigo",
+        "El marrón terroso evoca calidez, entornos familiares y comodidad.",
+        "¿Qué te ayuda a sentirte a gusto en tu entorno?"
+      ],
+      "gray": [
+        "Espacio y sencillez",
+        "El gris puede simbolizar neutralidad y sencillez.",
+        "¿Qué te gustaría simplificar o dejar espacio para ello?"
+      ],
+      "black": [
+        "Contraste y límites",
+        "El negro puede simbolizar contraste, formalidad y límites claros.",
+        "¿Hay algo que quieras dejar de lado o cerrar?"
+      ]
+    },
+    "basis": "Estos temas son propuestas originales de reflexión inspiradas en la simbología histórica del color, no lecturas validadas de tus emociones. Las asociaciones varían entre personas y culturas.",
+    "combination": "Considera juntos los temas de {first} y {second}. ¿Se complementan en tu experiencia de hoy o no guardan relación?",
+    "movement": "{color} pasó de la posición {first} a la {second}.",
+    "unchanged": "El orden de tus colores fue idéntico en ambas rondas.",
+    "state_note": "Tus valoraciones describen cómo dices sentirte ahora; los intervalos descriptivos no son umbrales clínicos.",
+    "no_state": "Omitiste la autoevaluación. Tus elecciones de colores no permiten determinar tu estado de ánimo ni emocional.",
+    "change_question": "¿Qué cambió, si algo cambió, en tu experiencia de los colores entre rondas?",
+    "general_practice": "Dedica un momento a anotar qué tema te resulta significativo y cuál no.",
+    "disclaimer": "Solo para reflexión personal. No es una evaluación médica ni psicológica. El orden de colores no determina el estado mental, la personalidad ni un diagnóstico.",
+    "state": {
+      "mood": [
+        "Valoraste tu ánimo en la parte baja de la escala ({value}/10).",
+        "Valoraste tu ánimo cerca del centro de la escala ({value}/10).",
+        "Valoraste tu ánimo en la parte positiva de la escala ({value}/10)."
+      ],
+      "energy": [
+        "Indicas poca energía ({value}/10).",
+        "Indicas energía intermedia ({value}/10).",
+        "Indicas energía relativamente alta ({value}/10)."
+      ],
+      "stress": [
+        "Indicas poca tensión ({value}/10).",
+        "Indicas tensión intermedia ({value}/10).",
+        "Indicas tensión relativamente alta ({value}/10)."
+      ],
+      "comfort": [
+        "Indicas poca comodidad ({value}/10).",
+        "Indicas comodidad intermedia ({value}/10).",
+        "Indicas comodidad relativamente alta ({value}/10)."
+      ]
+    },
+    "practice": {
+      "mood": [
+        "Considera una pequeña actividad que suelas disfrutar.",
+        "Observa qué te resulta agradable y qué te cuesta hoy.",
+        "Observa qué contribuye a tu ánimo positivo."
+      ],
+      "energy": [
+        "Considera un descanso breve o una tarea manejable.",
+        "Elige una actividad acorde con tu energía disponible.",
+        "Piensa hacia dónde quieres dirigir tu energía."
+      ],
+      "stress": [
+        "Observa qué te ayuda a sentir calma.",
+        "Identifica una exigencia que puedas simplificar.",
+        "Considera una pausa breve y qué apoyo te sería útil."
+      ],
+      "comfort": [
+        "Observa si cambiar de entorno o postura ayudaría.",
+        "Piensa cómo hacer más cómodo tu entorno.",
+        "Observa qué favorece tu comodidad."
+      ]
+    }
   }
 }
