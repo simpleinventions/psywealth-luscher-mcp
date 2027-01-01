@@ -6,7 +6,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from pydantic import AnyUrl
 
-URI = "ui://widget/luscher-v2.html"
+URI = "ui://widget/luscher-v3.html"
 ORDER = ["gray", "blue", "green", "red", "yellow", "violet", "brown", "black"]
 
 def unpack(result):
@@ -34,5 +34,16 @@ class AppsTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(unpack(await session.call_tool("luscher_start", {}))["colors"]), 8)
                 result = unpack(await session.call_tool("luscher_result", {"first": ORDER, "second": ORDER[::-1]}))
                 self.assertEqual(result["spearman_rho_between_passes"], -1.0)
+                for locale in ("en", "es", "ru"):
+                    data = unpack(await session.call_tool("luscher_start", {"locale": locale}))
+                    self.assertEqual(data["locale"], locale)
+                    self.assertEqual(len(data["colors"]), 8)
+                    report = unpack(await session.call_tool("luscher_result", {"first": ORDER, "second": ORDER[::-1], "locale": locale, "checkin": {"mood": 0, "energy": 10}}))
+                    self.assertEqual(report["locale"], locale)
+                    self.assertEqual(report["spearman_rho_between_passes"], -1.0)
+                    self.assertEqual(report["self_report"]["ratings"], {"mood": 0, "energy": 10})
+                    self.assertIsNone(report["clinical_interpretation"])
+                invalid = await session.call_tool("luscher_result", {"first": ORDER, "second": ORDER, "checkin": {"mood": 11}})
+                self.assertTrue(invalid.isError)
                 bad = await session.call_tool("luscher_result", {"first": ORDER[:-1], "second": ORDER})
                 self.assertTrue(bad.isError)
