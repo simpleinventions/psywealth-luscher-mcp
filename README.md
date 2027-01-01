@@ -1,4 +1,4 @@
-# Psywealth Lusher MCP — 0.2.0
+# Psywealth Lusher MCP — 0.3.0
 
 Автономный MCP-сервер для **двух полных ранжирований восьми цветов**. Инструменты `luscher_instructions` и `luscher_result` работают без БД: пользовательский MCP-клиент показывает HEX-карточки, собирает два порядка и получает JSON-отчёт. Инструмент `luscher_start` открывает интерактивный MCP Apps HTML-ресурс в совместимом клиенте. Учётные записи, история и клиническая интерпретация не предусмотрены.
 
@@ -25,7 +25,7 @@ python3 -m venv .venv
 5. В Nginx настроить **новый отдельный location** `/psy/luscher/mcp` с `proxy_pass http://127.0.0.1:18102/mcp` и заголовками `Host`, `X-Forwarded-Proto`, без отключения TLS. Для простого проксирования учитывать поведение MCP Streamable HTTP (включая заголовки `Accept` и методы); выполнить реальный `tools/list` и вызов инструмента, не ограничиваясь HTTP 200.
 6. **Обязательно** до публикации удалённой точки добавить проверенную авторизацию MCP (OAuth или внешний gateway), ограничение запросов, лимиты тела и логирование без ответов. Только после этого открывать маршрут извне. Не считать примерный unit готовым production security profile.
 
-Статус: код 0.2.0 требует прохождения интеграционных тестов и проверки UI в совместимом host перед обновлением production.
+Статус: код 0.3.0 требует прохождения интеграционных тестов и проверки UI в совместимом host перед обновлением production.
 
 ## Пример вызова логики
 
@@ -41,7 +41,11 @@ print(score(order, list(reversed(order))))
 
 ## MCP Apps UI
 
-- `luscher_start` → `ui://widget/luscher-v2.html` (`text/html;profile=mcp-app`).
+- `luscher_start` → `ui://widget/luscher-v3.html` (`text/html;profile=mcp-app`).
 - HTML включён в Python-пакет, без CDN и сторонних сетевых запросов.
 - Виджет использует JSON-RPC MCP Apps bridge, получает палитру через luscher_instructions и вызывает luscher_result после двух проходов. Без совместимого host HTML не проводит вычисления.
 - Интеграционный тест: `python -m unittest discover -s tests -v`. Он проверяет MCP stdio, метаданные, чтение ресурса и результат. Визуальный тест host выполняется отдельно.
+
+## Internationalization / extended reports
+
+English is the default. All three tools accept `locale` (en, es, ru; regional tags normalized, unknown languages fall back to en). The widget supports language switching without clearing selections. `luscher_result` accepts optional `checkin` with integer mood, energy, stress and comfort values 0–10; omitted fields stay unanswered. Reports describe observed preferences and cultural associations, not inferred psychological conditions. Self-reported values are not a validated scale. Existing Russian compatibility fields and numeric scoring are retained.
