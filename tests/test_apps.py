@@ -6,7 +6,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from pydantic import AnyUrl
 
-URI = "ui://widget/luscher-v3.html"
+URI = "ui://widget/luscher-v031.html"
 ORDER = ["gray", "blue", "green", "red", "yellow", "violet", "brown", "black"]
 
 def unpack(result):
@@ -31,13 +31,22 @@ class AppsTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(resource.contents[0].mimeType, "text/html;profile=mcp-app")
                 self.assertIn("ui/initialize", resource.contents[0].text)
                 self.assertIn("luscher_result", resource.contents[0].text)
+                self.assertIn('id="color-only"', resource.contents[0].text)
+                self.assertIn('id="skip-checkin"', resource.contents[0].text)
+                self.assertIn('input.type="range"', resource.contents[0].text)
+                self.assertIn("renderRatings", resource.contents[0].text)
                 self.assertEqual(len(unpack(await session.call_tool("luscher_start", {}))["colors"]), 8)
                 result = unpack(await session.call_tool("luscher_result", {"first": ORDER, "second": ORDER[::-1]}))
                 self.assertEqual(result["spearman_rho_between_passes"], -1.0)
+                self.assertIsNone(result["self_report"])
                 for locale in ("en", "es", "ru"):
                     data = unpack(await session.call_tool("luscher_start", {"locale": locale}))
                     self.assertEqual(data["locale"], locale)
                     self.assertEqual(len(data["colors"]), 8)
+                    for key in ("choice_title", "color_only", "add_checkin", "skip_checkin", "mood_short", "select_rating"):
+                        self.assertTrue(data["ui"][key])
+                    skipped = unpack(await session.call_tool("luscher_result", {"first": ORDER, "second": ORDER, "locale": locale, "checkin": {}}))
+                    self.assertIsNone(skipped["self_report"])
                     report = unpack(await session.call_tool("luscher_result", {"first": ORDER, "second": ORDER[::-1], "locale": locale, "checkin": {"mood": 0, "energy": 10}}))
                     self.assertEqual(report["locale"], locale)
                     self.assertEqual(report["spearman_rho_between_passes"], -1.0)
