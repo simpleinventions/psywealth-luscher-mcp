@@ -1,18 +1,19 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Psywealth Lusher MCP</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Psywealth Lusher MCP</title>
 <style>
 :root{color-scheme:light dark;font:16px system-ui,sans-serif}body{margin:0;padding:16px}main{max-width:560px;margin:auto}h2{font-size:1.25rem;margin:0 0 8px}p{line-height:1.5}#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.swatch{aspect-ratio:1;border:1px solid #888;border-radius:12px;cursor:pointer;font:700 20px system-ui}.swatch:disabled{opacity:.35;cursor:default}.actions{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;padding:10px 14px;border:1px solid #888;border-radius:9px;cursor:pointer}button:disabled{opacity:.5;cursor:default}#next{background:#17694f;color:white}progress{width:100%;accent-color:#17694f}small{display:block;line-height:1.5;opacity:.8}#result{white-space:pre-wrap;overflow-wrap:anywhere}button:focus-visible{outline:3px solid #448aff;outline-offset:3px}
-</style></head><body><main>
-<h2>Цветовые предпочтения</h2><small>Упражнение по мотивам теста Люшера. Не является психологической диагностикой. Цветопередача экрана может отличаться.</small>
-<p id="status" role="status" aria-live="polite">Подключение к MCP…</p><progress id="progress" max="16" value="0" aria-label="Прогресс"></progress>
-<div id="grid" aria-label="Цветовые карточки"></div>
-<div class="actions"><button id="next" disabled>Далее</button><button id="undo" disabled>Отменить выбор</button><button id="reset">Начать заново</button></div>
-<p id="result" aria-live="polite"></p><small>При расчёте оба порядка цветов передаются MCP-серверу через приложение. Результат может быть виден в чате.</small>
+select{font:inherit;padding:5px;margin-bottom:12px}#ratings label{display:block;margin:10px 0}#ratings select{display:block;margin:4px 0}#result h3{margin-bottom:4px}#result p{margin:8px 0}#result ul{padding-left:22px}</style></head><body><main>
+<label for="locale" id="language">Language</label> <select id="locale" disabled><option value="en">English</option><option value="es">Español</option><option value="ru">Русский</option></select><h2 id="title">Color preferences</h2><small id="disclaimer"></small>
+<p id="status" role="status" aria-live="polite">Connecting to MCP…</p><progress id="progress" max="16" value="0" aria-label="Progress"></progress>
+<div id="grid" aria-label="Color cards"></div>
+<div class="actions"><button id="next" disabled>Next</button><button id="undo" disabled>Undo last choice</button><button id="reset">Start over</button></div>
+<section id="checkin" hidden><h3 id="checkin-title"></h3><p id="checkin-help"></p><div id="ratings"></div></section><div id="result" aria-live="polite"></div><small id="privacy"></small>
 </main><script>
 "use strict";
 const $=id=>document.getElementById(id);
 let palette=[], orders=[[],[]], stage=0, layout=[], busy=false, ready=false, finished=false;
 let seq=0, pending=new Map(), targetOrigin="*";
+let locale="en", data=null, checking=false, ratings={}, lastReport=null, error=false;
 function notify(method,params={}){parent.postMessage({jsonrpc:"2.0",method,params},targetOrigin)}
 function rpc(method,params){return new Promise((resolve,reject)=>{
  const id=++seq;const timeout=setTimeout(()=>{pending.delete(id);reject(new Error("Timeout"))},20000);
@@ -29,26 +30,54 @@ function unpack(r){if(!r||r.isError)throw new Error("Tool failed");if(r.structur
 async function call(name,args){return unpack(await rpc("tools/call",{name,arguments:args}))}
 function shuffled(){const a=palette.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function size(){notify("ui/notifications/size-changed",{width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight})}
+function t(k){return data?.ui?.[k]||k}
+function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+function reportView(){
+ const root=$("result");root.replaceChildren();
+ if(error){add(root,"p",t("failed"));return}
+ if(!lastReport)return;
+ const r=lastReport;
+ add(root,"h3",t("done"));add(root,"p",r.summary);
+ add(root,"h3",t("consistency"));add(root,"p",r.consistency_explanation);
+ add(root,"h3",t("dynamics"));add(root,"p",r.preference_dynamics);
+ add(root,"h3",t("associations"));const list=add(root,"ul","");
+ for(const c of r.color_associations)add(list,"li",c.name+": "+c.association);
+ add(root,"p",r.association_note);
+ if(r.self_report){add(root,"h3",t("self_report"));const ul=add(root,"ul","");for(const [k,v] of Object.entries(r.self_report.ratings))add(ul,"li",r.self_report.labels[k]+": "+v+"/10");add(root,"p",r.self_report.note)}
+ add(root,"h3",t("reflection"));const questions=add(root,"ul","");for(const q of r.reflection_questions)add(questions,"li",q);add(root,"small",r.disclaimer)
+}
 function render(){
  const order=orders[stage];$("progress").value=orders[0].length+orders[1].length;
- $("status").textContent=finished?"Результат получен":!ready?"Подключение к MCP…":busy?"Расчёт на сервере…":"Этап "+(stage+1)+" из 2. Выберите наиболее приятный из оставшихся цветов ("+order.length+"/8).";
+ if(!data){$("status").textContent="Connecting to MCP…";return}
+ document.documentElement.lang=locale;$("locale").value=locale;$("locale").disabled=busy||!ready;
+ $("title").textContent=data.title;$("disclaimer").textContent=data.disclaimer;$("language").textContent=t("language");$("privacy").textContent=t("privacy");
+ $("grid").setAttribute("aria-label",t("grid"));$("progress").setAttribute("aria-label",t("progress"));
+ $("status").textContent=finished?t("done"):busy?t("busy"):checking?t("checkin"):t("stage").replace("{round}",stage+1).replace("{count}",order.length);
  $("grid").replaceChildren();
- if(ready&&!finished)for(const c of layout){const b=document.createElement("button");b.className="swatch";b.style.backgroundColor=c.hex;b.setAttribute("aria-label",c.name_ru);b.type="button";const i=order.indexOf(c.id);b.disabled=busy||i>=0;if(i>=0){b.textContent=String(i+1);b.style.color="#fff";b.style.textShadow="0 1px 3px #000"}b.onclick=()=>{if(!busy&&!order.includes(c.id)){order.push(c.id);render();const next=$("grid").querySelector("button:not(:disabled)");(next||$("next")).focus()}};$("grid").append(b)}
- $("next").textContent=stage===0?"Второй этап":"Рассчитать результат";
- $("next").disabled=!ready||busy||finished||order.length!==8;
- $("undo").disabled=!ready||busy||finished||order.length===0;$("reset").disabled=!ready||busy;
- requestAnimationFrame(size)
+ if(ready&&!finished&&!checking)for(const id of layout){const c=palette.find(x=>x.id===id.id);const b=document.createElement("button");b.className="swatch";b.style.backgroundColor=c.hex;b.setAttribute("aria-label",c.name);b.type="button";const i=order.indexOf(c.id);b.disabled=busy||i>=0;if(i>=0){b.textContent=String(i+1);b.style.color="#fff";b.style.textShadow="0 1px 3px #000"}b.onclick=()=>{if(!busy&&!order.includes(c.id)){order.push(c.id);render();const next=$("grid").querySelector("button:not(:disabled)");(next||$("next")).focus()}};$("grid").append(b)}
+ $("checkin").hidden=!checking||finished;$("checkin-title").textContent=t("checkin");$("checkin-help").textContent=t("checkin_help");
+ $("ratings").replaceChildren();
+ if(checking&&!finished)for(const f of data.checkin_fields){const label=add($("ratings"),"label",f.label);const sel=document.createElement("select");for(let i=-1;i<=10;i++){const o=add(sel,"option",i===-1?t("skip"):String(i));o.value=i===-1?"":String(i)}sel.value=Object.hasOwn(ratings,f.id)?String(ratings[f.id]):"";sel.disabled=busy;sel.onchange=()=>{if(sel.value==="")delete ratings[f.id];else ratings[f.id]=Number(sel.value)};label.append(sel)}
+ $("next").textContent=checking?t("calculate"):stage===0?t("next"):t("continue");
+ $("next").disabled=!ready||busy||finished||(!checking&&order.length!==8);
+ $("undo").textContent=t("undo");$("undo").disabled=!ready||busy||finished||checking||order.length===0;
+ $("reset").textContent=t("reset");$("reset").disabled=!ready||busy;
+ reportView();requestAnimationFrame(size)
 }
 $("undo").onclick=()=>{orders[stage].pop();render()};
-$("reset").onclick=()=>{orders=[[],[]];stage=0;finished=false;layout=shuffled();$("result").textContent="";render()};
+$("reset").onclick=()=>{orders=[[],[]];stage=0;checking=false;finished=false;ratings={};lastReport=null;error=false;layout=shuffled();render()};
+async function getReport(lang){const r=await call("luscher_result",{first:orders[0],second:orders[1],locale:lang,checkin:ratings});if(typeof r.summary!=="string"||r.locale!==lang)throw new Error("Invalid report");return r}
 $("next").onclick=async()=>{
- if(busy||finished||orders[stage].length!==8)return;
+ if(busy||finished||(!checking&&orders[stage].length!==8))return;
  if(stage===0){stage=1;layout=shuffled();render();return}
- busy=true;$("result").textContent="";render();
- try{const r=await call("luscher_result",{first:orders[0],second:orders[1]});if(typeof r.spearman_rho_between_passes!=="number"||typeof r.summary_ru!=="string")throw new Error("Invalid result");finished=true;$("result").textContent=r.summary_ru+"\n\n"+r.disclaimer_ru}
- catch(e){$("result").textContent="Не удалось получить результат. Повторите расчёт."}
- finally{busy=false;render()}
+ if(!checking){checking=true;render();return}
+ busy=true;error=false;render();
+ try{lastReport=await getReport(locale);finished=true}catch(e){error=true}finally{busy=false;render()}
 };
-async function init(){try{await rpc("ui/initialize",{appInfo:{name:"psywealth-luscher",version:"0.2.0"},appCapabilities:{},protocolVersion:"2026-01-26"});notify("ui/notifications/initialized");const data=await call("luscher_instructions",{});if(!Array.isArray(data.colors)||data.colors.length!==8||new Set(data.colors.map(c=>c.id)).size!==8||data.colors.some(c=>typeof c.id!=="string"||!/^#[0-9a-f]{6}$/i.test(c.hex)||typeof c.name_ru!=="string"))throw new Error("Invalid palette");palette=data.colors;layout=shuffled();ready=true;render()}catch(e){$("status").textContent="Не удалось подключиться к MCP. Откройте упражнение в совместимом приложении.";requestAnimationFrame(size)}}
+async function load(lang){const d=await call("luscher_instructions",{locale:lang});if(!Array.isArray(d.colors)||d.colors.length!==8||new Set(d.colors.map(c=>c.id)).size!==8||d.colors.some(c=>typeof c.id!=="string"||!/^#[0-9a-f]{6}$/i.test(c.hex)||typeof c.name!=="string"))throw new Error("Invalid palette");return d}
+$("locale").onchange=async()=>{if(busy)return;const lang=$("locale").value;busy=true;render();try{const d=await load(lang);const report=finished?await getReport(d.locale):null;data=d;locale=d.locale;palette=d.colors;lastReport=report;error=false}catch(e){error=true}finally{busy=false;render()}};
+let explicitLocale=null;
+window.addEventListener("message",e=>{if(e.source!==parent||(targetOrigin!=="*"&&e.origin!==targetOrigin))return;const m=e.data;if(m?.jsonrpc==="2.0"&&m.method==="ui/notifications/tool-input"&&typeof m.params?.arguments?.locale==="string"){explicitLocale=m.params.arguments.locale;if(ready&&!busy&&!orders[0].length&&!checking&&!finished){const code=explicitLocale.toLowerCase().split(/[-_]/)[0];$("locale").value=["en","es","ru"].includes(code)?code:"en";$("locale").onchange()}}});
+async function init(){try{const host=await rpc("ui/initialize",{appInfo:{name:"psywealth-luscher",version:"0.3.0"},appCapabilities:{},protocolVersion:"2026-01-26"});notify("ui/notifications/initialized");const requested=explicitLocale||host?.hostContext?.locale||"en";data=await load(requested);if(explicitLocale&&explicitLocale!==requested)data=await load(explicitLocale);locale=data.locale;palette=data.colors;layout=shuffled();ready=true;render()}catch(e){$("status").textContent=data?.ui?.connection_error||"Unable to connect. Open this exercise in a compatible MCP Apps host.";requestAnimationFrame(size)}}
 render();init();
 </script></body></html>
