@@ -6,7 +6,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from pydantic import AnyUrl
 
-URI = "ui://widget/luscher-v031.html"
+URI = "ui://widget/luscher-v040.html"
 ORDER = ["gray", "blue", "green", "red", "yellow", "violet", "brown", "black"]
 
 def unpack(result):
