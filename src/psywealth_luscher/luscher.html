@@ -50,16 +50,31 @@ function reportView(){
  if(error){const el=add(root,"p",t("failed"));el.className="error";el.setAttribute("role","alert")}
  if(!lastReport)return;
  const r=lastReport;
+ const insight=r.reflection_report;
+ if(insight){
+  const snapshot=section(root,t("emotional_snapshot"));
+  for(const item of insight.state)add(snapshot,"p",item.text);
+  add(snapshot,"small",insight.state_note);
+  const themes=section(root,t("symbolic_themes"));add(themes,"p",insight.basis);
+  for(const item of insight.themes){const card=add(themes,"div","");card.className="metric-card";const heading=add(card,"h3","");colorDot(heading,item.id);add(heading,"span"," "+item.rank+". "+item.name+" — "+item.title);add(card,"p",item.description);add(card,"p",item.question)}
+  const pair=section(root,t("theme_combination"));add(pair,"p",insight.combination);
+ }
  const leading=section(root,t("leading"));const grid=add(leading,"div","");grid.className="top-grid";
  for(const [i,id] of r.top_three_second.entries()){const cell=add(grid,"div","");cell.className="top-color";const tile=add(cell,"div",String(i+1));tile.className="color-tile";tile.style.backgroundColor=palette.find(c=>c.id===id)?.hex||"#888";add(cell,"small",colorName(id))}
  add(leading,"p",r.summary);
  const consistency=section(root,t("consistency"));const rho=add(consistency,"div",Number(r.spearman_rho_between_passes).toFixed(2)+" ρ");rho.className="rho";add(consistency,"p",r.consistency_explanation);
- const dynamics=section(root,t("dynamics"));add(dynamics,"p",r.preference_dynamics);
+ const dynamics=section(root,t("dynamics"));add(dynamics,"p",r.preference_dynamics);if(insight)for(const line of insight.dynamics)add(dynamics,"p",line);
  const head=add(dynamics,"div","");head.className="rank-row rank-header";for(const s of ["",t("round_one"),"→",t("round_two")])add(head,"span",s);
  for(const id of r.second){const row=add(dynamics,"div","");row.className="rank-row";const name=add(row,"span","");name.className="rank-name";colorDot(name,id);add(name,"span",colorName(id));add(row,"span",String(r.first.indexOf(id)+1));add(row,"span","→");add(row,"span",String(r.second.indexOf(id)+1))}
  const associations=section(root,t("associations"));const list=add(associations,"ul","");for(const c of r.color_associations)add(list,"li",c.name+": "+c.association);add(associations,"p",r.association_note);
  if(r.self_report){const self=section(root,t("self_report"));for(const [k,v] of Object.entries(r.self_report.ratings)){const row=add(self,"div","");row.className="bar-row";const label=add(row,"div","");label.className="bar-label";add(label,"span",t(k+"_short"));add(label,"span",v+"/10");const track=add(row,"div","");track.className="track";const fill=add(track,"div","");fill.className="fill";fill.style.width=(v*10)+"%";track.setAttribute("aria-hidden","true")}add(self,"p",r.self_report.note)}else{add(root,"small",t("no_ratings"))}
- const reflection=section(root,t("reflection"));const questions=add(reflection,"ul","");for(const q of r.reflection_questions)add(questions,"li",q);add(root,"small",r.disclaimer)
+ const reflection=section(root,t("reflection"));const questions=add(reflection,"ul","");for(const q of r.reflection_questions)add(questions,"li",q);add(root,"small",r.disclaimer);
+ if(insight){
+  const qs=section(root,t("personal_questions"));const ul=add(qs,"ul","");for(const q of insight.questions)add(ul,"li",q);
+  const practices=section(root,t("reflection_practices"));const pl=add(practices,"ul","");for(const p of insight.practices)add(pl,"li",p);
+  const methodology=section(root,t("methodology_sources"));add(methodology,"p",insight.disclaimer);const refs=add(methodology,"ul","");
+  for(const source of insight.sources){const li=add(refs,"li","");const a=add(li,"a",source.title);const url=new URL(source.url);if(url.protocol==="https:"&&["doi.org","pubmed.ncbi.nlm.nih.gov","jpps.susu.ru"].includes(url.hostname)){a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";a.style.color="inherit"}}
+ }
 }
 function renderRatings(){
  const root=$("ratings");root.replaceChildren();
@@ -112,6 +127,6 @@ async function load(lang){const d=await call("luscher_instructions",{locale:lang
 $("locale").onchange=async()=>{if(busy)return;const lang=$("locale").value;busy=true;render();try{const d=await load(lang);const report=finished?await getReport(d.locale):null;data=d;locale=d.locale;palette=d.colors;lastReport=report;error=false}catch(e){error=true}finally{busy=false;render()}};
 let explicitLocale=null;
 window.addEventListener("message",e=>{if(e.source!==parent||(targetOrigin!=="*"&&e.origin!==targetOrigin))return;const m=e.data;if(m?.jsonrpc==="2.0"&&m.method==="ui/notifications/tool-input"&&typeof m.params?.arguments?.locale==="string"){explicitLocale=m.params.arguments.locale;if(ready&&!busy&&!orders[0].length&&!checking&&!finished){const code=explicitLocale.toLowerCase().split(/[-_]/)[0];$("locale").value=["en","es","ru"].includes(code)?code:"en";$("locale").onchange()}}});
-async function init(){try{const host=await rpc("ui/initialize",{appInfo:{name:"psywealth-luscher",version:"0.3.1"},appCapabilities:{},protocolVersion:"2026-01-26"});notify("ui/notifications/initialized");const requested=explicitLocale||host?.hostContext?.locale||"en";data=await load(requested);if(explicitLocale&&explicitLocale!==requested)data=await load(explicitLocale);locale=data.locale;palette=data.colors;layout=shuffled();ready=true;render()}catch(e){$("status").textContent=data?.ui?.connection_error||"Unable to connect. Open this exercise in a compatible MCP Apps host.";requestAnimationFrame(size)}}
+async function init(){try{const host=await rpc("ui/initialize",{appInfo:{name:"psywealth-luscher",version:"0.4.0"},appCapabilities:{},protocolVersion:"2026-01-26"});notify("ui/notifications/initialized");const requested=explicitLocale||host?.hostContext?.locale||"en";data=await load(requested);if(explicitLocale&&explicitLocale!==requested)data=await load(explicitLocale);locale=data.locale;palette=data.colors;layout=shuffled();ready=true;render()}catch(e){$("status").textContent=data?.ui?.connection_error||"Unable to connect. Open this exercise in a compatible MCP Apps host.";requestAnimationFrame(size)}}
 render();init();
 </script></body></html>
