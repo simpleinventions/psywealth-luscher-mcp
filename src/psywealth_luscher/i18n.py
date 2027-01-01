@@ -3,6 +3,7 @@ import json
 from functools import lru_cache
 from importlib.resources import files
 from .scoring import COLORS, score
+from .interpretation import interpret
 
 SUPPORTED = ("en", "es", "ru")
 FIELDS = ("mood", "energy", "stress", "comfort")
@@ -62,4 +63,5 @@ def report(first: list[str], second: list[str], locale: str = "en", checkin: dic
         "reflection_questions": t["reflection"],
         "self_report": {"ratings": dict(ratings), "labels": {k: t["ui"][k] for k in ratings}, "note": t["self_note"]} if ratings else None,
     })
+    r["reflection_report"] = interpret(r, ratings, names, t)
     return r
