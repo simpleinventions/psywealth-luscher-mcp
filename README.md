@@ -1,6 +1,6 @@
-# Psywealth Lüscher MCP — MVP 0.1.0
+# Psywealth Lusher MCP — 0.2.0
 
-Автономный MCP-сервер для **двух полных ранжирований восьми цветов**. Инструменты `luscher_instructions` и `luscher_result` работают без БД: пользовательский MCP-клиент показывает HEX-карточки, собирает два порядка и получает JSON-отчёт. Сервер не предоставляет web UI, учётные записи, сессии, историю или клиническую интерпретацию.
+Автономный MCP-сервер для **двух полных ранжирований восьми цветов**. Инструменты `luscher_instructions` и `luscher_result` работают без БД: пользовательский MCP-клиент показывает HEX-карточки, собирает два порядка и получает JSON-отчёт. Инструмент `luscher_start` открывает интерактивный MCP Apps HTML-ресурс в совместимом клиенте. Учётные записи, история и клиническая интерпретация не предусмотрены.
 
 **Научная оговорка:** тест Люшера не должен использоваться для диагнозов, оценки пригодности или профессиональных решений. Продукт выводит лишь предпочтения и согласованность двух ранжирований. Оригинальные защищённые таблицы интерпретаций не включены, права на их распространение не заявлены.
 
@@ -18,14 +18,14 @@ python3 -m venv .venv
 
 ## Удалённое развёртывание (отдельный продукт, не затрагивая WQT)
 
-1. Создать **отдельный Git-репозиторий** (рекомендуемое имя `psywealth-luscher-mcp`) и разместить в нём эти исходники.
-2. На Ubuntu 22.04+ с Python 3.10+ создать отдельного системного пользователя `si-mcp-psy`, каталоги `/srv/si/mcp/psywealth-luscher/repository`, `/srv/si/mcp/psywealth-luscher/venv` и конфигурацию `/etc/si/psywealth-luscher/`.
+1. Клонировать https://github.com/simpleinventions/psywealth-luscher-mcp.git .
+2. На Ubuntu 22.04+ с Python 3.10+ создать отдельного системного пользователя `si-mcp-psy`, каталоги `/srv/si/mcp/psywealth-luscher-mcp/repository`, `/srv/si/mcp/psywealth-luscher-mcp/venv` и конфигурацию `/etc/si/psywealth-luscher-mcp/`.
 3. Клонировать исходники в `repository`, создать venv, выполнить `venv/bin/python -m pip install repository/` и `venv/bin/python -m unittest discover -s repository/tests -v`.
 4. Установить systemd unit из `deploy/si-psywealth-luscher-mcp.service`; отредактировать пути при необходимости. Проверить `systemctl status si-psywealth-luscher-mcp` и `journalctl -u si-psywealth-luscher-mcp`.
 5. В Nginx настроить **новый отдельный location** `/psy/luscher/mcp` с `proxy_pass http://127.0.0.1:18102/mcp` и заголовками `Host`, `X-Forwarded-Proto`, без отключения TLS. Для простого проксирования учитывать поведение MCP Streamable HTTP (включая заголовки `Accept` и методы); выполнить реальный `tools/list` и вызов инструмента, не ограничиваясь HTTP 200.
 6. **Обязательно** до публикации удалённой точки добавить проверенную авторизацию MCP (OAuth или внешний gateway), ограничение запросов, лимиты тела и логирование без ответов. Только после этого открывать маршрут извне. Не считать примерный unit готовым production security profile.
 
-Статус: локальный MVP, **в production не развёрнут**.
+Статус: код 0.2.0 требует прохождения интеграционных тестов и проверки UI в совместимом host перед обновлением production.
 
 ## Пример вызова логики
 
@@ -38,3 +38,10 @@ print(score(order, list(reversed(order))))
 ## Интеграция со scoring engine
 
 В текущем инженерном реестре реальный интерфейс существующего scoring engine не указан. `score(first, second)` — сменяемая точка интеграции. Не подключать внешние схемы оценивания, не проверив контракт и лицензирование.
+
+## MCP Apps UI
+
+- `luscher_start` → `ui://widget/luscher-v2.html` (`text/html;profile=mcp-app`).
+- HTML включён в Python-пакет, без CDN и сторонних сетевых запросов.
+- Виджет использует JSON-RPC MCP Apps bridge, получает палитру через luscher_instructions и вызывает luscher_result после двух проходов. Без совместимого host HTML не проводит вычисления.
+- Интеграционный тест: `python -m unittest discover -s tests -v`. Он проверяет MCP stdio, метаданные, чтение ресурса и результат. Визуальный тест host выполняется отдельно.
