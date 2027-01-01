@@ -5,10 +5,10 @@ import os
 from importlib.resources import files
 from mcp.types import ToolAnnotations
 from mcp.server.fastmcp import FastMCP
-from .scoring import COLORS, DISCLAIMER, score
+from .i18n import instructions, report
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
-UI_URI = "ui://widget/luscher-v2.html"
+UI_URI = "ui://widget/luscher-v3.html"
 
 mcp = FastMCP(
     "Psywealth Color Preference",
@@ -18,27 +18,15 @@ mcp = FastMCP(
 
 
 @mcp.tool(annotations=READ_ONLY)
-def luscher_instructions() -> dict:
-    """Get colour IDs, HEX swatches and instructions for two complete rankings."""
-    return {
-        "test_id": "luscher_eight_color_exploratory_v1",
-        "title_ru": "Восьмицветное упражнение на предпочтения (по мотивам теста Люшера)",
-        "instruction_ru": (
-            "Покажите все 8 цветовых карточек одновременно. "
-            "Выбирайте от наиболее приятного сейчас к наименее приятному, "
-            "каждый цвет ровно один раз. После короткой паузы повторите выбор "
-            "в новом порядке. Передайте оба списка идентификаторов в luscher_result."
-        ),
-        "colors": [{"id": k, **v} for k, v in COLORS.items()],
-        "required_passes": 2,
-        "disclaimer_ru": DISCLAIMER,
-    }
+def luscher_instructions(locale: str = "en") -> dict:
+    """Get localized color cards and instructions. Supported locales: en, es, ru."""
+    return instructions(locale)
 
 
 @mcp.tool(annotations=READ_ONLY)
-def luscher_result(first: list[str], second: list[str]) -> dict:
-    """Validate two complete rankings, return rank changes and non-clinical summary."""
-    return score(first, second)
+def luscher_result(first: list[str], second: list[str], locale: str = "en", checkin: dict[str, int] | None = None) -> dict:
+    """Compare rankings and optionally summarize direct self-reported mood, energy, stress and comfort (0–10). Not a diagnosis. Never infer mental state from colors."""
+    return report(first, second, locale, checkin)
 
 
 @mcp.resource(UI_URI, mime_type="text/html;profile=mcp-app")
@@ -48,9 +36,9 @@ def luscher_widget() -> str:
 
 
 @mcp.tool(annotations=READ_ONLY, meta={"ui": {"resourceUri": UI_URI}, "openai/outputTemplate": UI_URI})
-def luscher_start() -> dict:
+def luscher_start(locale: str = "en") -> dict:
     """Start the interactive two-pass color preference exercise. Not a clinical test."""
-    return luscher_instructions()
+    return luscher_instructions(locale)
 
 
 def main() -> None:
