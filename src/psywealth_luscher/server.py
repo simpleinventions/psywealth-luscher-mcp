@@ -2,8 +2,13 @@
 from __future__ import annotations
 
 import os
+from importlib.resources import files
+from mcp.types import ToolAnnotations
 from mcp.server.fastmcp import FastMCP
 from .scoring import COLORS, DISCLAIMER, score
+
+READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
+UI_URI = "ui://widget/luscher-v2.html"
 
 mcp = FastMCP(
     "Psywealth Color Preference",
@@ -12,7 +17,7 @@ mcp = FastMCP(
 )
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def luscher_instructions() -> dict:
     """Get colour IDs, HEX swatches and instructions for two complete rankings."""
     return {
@@ -30,10 +35,22 @@ def luscher_instructions() -> dict:
     }
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def luscher_result(first: list[str], second: list[str]) -> dict:
     """Validate two complete rankings, return rank changes and non-clinical summary."""
     return score(first, second)
+
+
+@mcp.resource(UI_URI, mime_type="text/html;profile=mcp-app")
+def luscher_widget() -> str:
+    """Self-contained interactive color exercise."""
+    return files("psywealth_luscher").joinpath("luscher.html").read_text(encoding="utf-8")
+
+
+@mcp.tool(annotations=READ_ONLY, meta={"ui": {"resourceUri": UI_URI}, "openai/outputTemplate": UI_URI})
+def luscher_start() -> dict:
+    """Start the interactive two-pass color preference exercise. Not a clinical test."""
+    return luscher_instructions()
 
 
 def main() -> None:
