@@ -8,7 +8,7 @@ from mcp.server.fastmcp import FastMCP
 from .i18n import instructions, report
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
-UI_URI = "ui://widget/luscher-v031.html"
+UI_URI = "ui://widget/luscher-v040.html"
 
 mcp = FastMCP(
     "Psywealth Color Preference",
