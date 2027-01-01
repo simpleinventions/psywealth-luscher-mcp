@@ -88,6 +88,110 @@
     "comfort_high": "Comfortable",
     "rank_change": "Rank change",
     "no_ratings": "No emotional ratings submitted.",
-    "select_rating": "Select a value to answer"
+    "select_rating": "Select a value to answer",
+    "reflection_report": "Personal reflection",
+    "emotional_snapshot": "Your emotional snapshot",
+    "symbolic_themes": "Symbolic themes",
+    "theme_combination": "Themes together",
+    "personal_questions": "Questions for yourself",
+    "reflection_practices": "Small reflection practices",
+    "methodology_sources": "Methodology and sources"
+  },
+  "interpretation": {
+    "themes": {
+      "blue": [
+        "Calm and connection",
+        "Blue evokes quiet water, rest and connection in familiar color symbolism.",
+        "Where would a little more quiet or connection fit into your day?"
+      ],
+      "green": [
+        "Growth and personal agency",
+        "Green suggests growth, continuity and the natural world; personal agency is an additional reflective theme.",
+        "Which decision or boundary would you like to clarify?"
+      ],
+      "red": [
+        "Energy and action",
+        "Red is often associated with intense emotion and activity.",
+        "What would you enjoy putting your energy into today?"
+      ],
+      "yellow": [
+        "Possibilities and curiosity",
+        "Yellow evokes sunlight and brightness; new possibilities are a symbolic theme.",
+        "What are you looking forward to, however small?"
+      ],
+      "violet": [
+        "Imagination and expression",
+        "Violet can serve as a prompt for imagination and creative expression.",
+        "What would you like to express or explore?"
+      ],
+      "brown": [
+        "Comfort and grounding",
+        "Earthy brown evokes warmth, familiar surroundings and physical comfort.",
+        "What helps you feel comfortable in your surroundings?"
+      ],
+      "gray": [
+        "Space and simplicity",
+        "Gray can symbolize neutrality and simplicity.",
+        "What would you like to simplify or make room for?"
+      ],
+      "black": [
+        "Contrast and boundaries",
+        "Black can symbolize contrast, formality and clear limits.",
+        "Is there anything you would like to set aside or bring to a close?"
+      ]
+    },
+    "basis": "These themes are original reflection prompts inspired by historical color symbolism, not validated readings of your feelings. Associations vary between people and cultures.",
+    "combination": "Consider the two themes together: {first} and {second}. Do they complement each other in your experience today, or feel unrelated?",
+    "movement": "{color} moved from position {first} to {second}.",
+    "unchanged": "Your color order stayed identical in both rounds.",
+    "state_note": "Your ratings describe how you say you feel now; the descriptive ranges are not clinical thresholds.",
+    "no_state": "You skipped the check-in. Your actual mood and emotional state cannot be determined from your color choices.",
+    "change_question": "What, if anything, changed in the way you experienced the colors between rounds?",
+    "general_practice": "Take a moment to note which theme resonates with you, and which does not.",
+    "disclaimer": "For personal reflection only. Not a medical or psychological assessment. Color rankings cannot establish your mental state, personality or diagnosis.",
+    "state": {
+      "mood": [
+        "You rated your mood toward the low end ({value}/10).",
+        "You rated your mood near the middle of the scale ({value}/10).",
+        "You rated your mood toward the positive end ({value}/10)."
+      ],
+      "energy": [
+        "You report relatively little energy ({value}/10).",
+        "You report a mid-range energy level ({value}/10).",
+        "You report relatively high energy ({value}/10)."
+      ],
+      "stress": [
+        "You report little tension ({value}/10).",
+        "You report mid-range tension ({value}/10).",
+        "You report relatively high tension ({value}/10)."
+      ],
+      "comfort": [
+        "You report relatively little comfort ({value}/10).",
+        "You report mid-range comfort ({value}/10).",
+        "You report relatively high comfort ({value}/10)."
+      ]
+    },
+    "practice": {
+      "mood": [
+        "Consider one small activity you usually enjoy.",
+        "Notice what feels pleasant and what feels difficult today.",
+        "Notice what is contributing to your positive mood."
+      ],
+      "energy": [
+        "Consider a short rest or a manageable task.",
+        "Choose an activity that fits your available energy.",
+        "Consider where you would like to direct your energy."
+      ],
+      "stress": [
+        "Notice what is helping you feel at ease.",
+        "Identify one demand you could simplify.",
+        "Consider a brief break and what support would be useful."
+      ],
+      "comfort": [
+        "Notice whether a change of surroundings or posture would help.",
+        "Consider what could make your surroundings more comfortable.",
+        "Notice what is supporting your comfort."
+      ]
+    }
   }
 }
