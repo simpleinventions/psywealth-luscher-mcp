@@ -39,6 +39,8 @@ class AppsTests(unittest.IsolatedAsyncioTestCase):
                 result = unpack(await session.call_tool("luscher_result", {"first": ORDER, "second": ORDER[::-1]}))
                 self.assertEqual(result["spearman_rho_between_passes"], -1.0)
                 self.assertIsNone(result["self_report"])
+                self.assertEqual(result["reflection_report"]["state"], [])
+                self.assertEqual(len(result["reflection_report"]["themes"]), 3)
                 for locale in ("en", "es", "ru"):
                     data = unpack(await session.call_tool("luscher_start", {"locale": locale}))
                     self.assertEqual(data["locale"], locale)
@@ -52,6 +54,7 @@ class AppsTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(report["spearman_rho_between_passes"], -1.0)
                     self.assertEqual(report["self_report"]["ratings"], {"mood": 0, "energy": 10})
                     self.assertIsNone(report["clinical_interpretation"])
+                    self.assertEqual({x["id"]: x["value"] for x in report["reflection_report"]["state"]}, {"mood": 0, "energy": 10})
                 invalid = await session.call_tool("luscher_result", {"first": ORDER, "second": ORDER, "checkin": {"mood": 11}})
                 self.assertTrue(invalid.isError)
                 bad = await session.call_tool("luscher_result", {"first": ORDER[:-1], "second": ORDER})
