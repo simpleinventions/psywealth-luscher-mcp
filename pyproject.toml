@@ -4,13 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "psywealth-luscher-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Stateless MCP color preference exercise with two eight-color rankings"
 requires-python = ">=3.10"
-dependencies = ["mcp>=1.20,<2"]
+dependencies = ["mcp>=1.30,<2"]
 
 [project.scripts]
 psywealth-luscher-mcp = "psywealth_luscher.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+psywealth_luscher = ["luscher.html"]
