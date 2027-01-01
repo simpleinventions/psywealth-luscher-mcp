@@ -1,0 +1,40 @@
+# Psywealth Lüscher MCP — MVP 0.1.0
+
+Автономный MCP-сервер для **двух полных ранжирований восьми цветов**. Инструменты `luscher_instructions` и `luscher_result` работают без БД: пользовательский MCP-клиент показывает HEX-карточки, собирает два порядка и получает JSON-отчёт. Сервер не предоставляет web UI, учётные записи, сессии, историю или клиническую интерпретацию.
+
+**Научная оговорка:** тест Люшера не должен использоваться для диагнозов, оценки пригодности или профессиональных решений. Продукт выводит лишь предпочтения и согласованность двух ранжирований. Оригинальные защищённые таблицы интерпретаций не включены, права на их распространение не заявлены.
+
+## Локальный запуск (Python 3.10+)
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/python -m unittest discover -s tests -v
+# Стандартный режим MCP для локальных клиентов:
+.venv/bin/psywealth-luscher-mcp
+```
+
+В конфигурации локального MCP-клиента укажите `command` = абсолютный путь к `.venv/bin/psywealth-luscher-mcp` и `args` = `[]`.
+
+## Удалённое развёртывание (отдельный продукт, не затрагивая WQT)
+
+1. Создать **отдельный Git-репозиторий** (рекомендуемое имя `psywealth-luscher-mcp`) и разместить в нём эти исходники.
+2. На Ubuntu 22.04+ с Python 3.10+ создать отдельного системного пользователя `si-mcp-psy`, каталоги `/srv/si/mcp/psywealth-luscher/repository`, `/srv/si/mcp/psywealth-luscher/venv` и конфигурацию `/etc/si/psywealth-luscher/`.
+3. Клонировать исходники в `repository`, создать venv, выполнить `venv/bin/python -m pip install repository/` и `venv/bin/python -m unittest discover -s repository/tests -v`.
+4. Установить systemd unit из `deploy/si-psywealth-luscher-mcp.service`; отредактировать пути при необходимости. Проверить `systemctl status si-psywealth-luscher-mcp` и `journalctl -u si-psywealth-luscher-mcp`.
+5. В Nginx настроить **новый отдельный location** `/psy/luscher/mcp` с `proxy_pass http://127.0.0.1:18102/mcp` и заголовками `Host`, `X-Forwarded-Proto`, без отключения TLS. Для простого проксирования учитывать поведение MCP Streamable HTTP (включая заголовки `Accept` и методы); выполнить реальный `tools/list` и вызов инструмента, не ограничиваясь HTTP 200.
+6. **Обязательно** до публикации удалённой точки добавить проверенную авторизацию MCP (OAuth или внешний gateway), ограничение запросов, лимиты тела и логирование без ответов. Только после этого открывать маршрут извне. Не считать примерный unit готовым production security profile.
+
+Статус: локальный MVP, **в production не развёрнут**.
+
+## Пример вызова логики
+
+```python
+from psywealth_luscher.scoring import score
+order = ["gray", "blue", "green", "red", "yellow", "violet", "brown", "black"]
+print(score(order, list(reversed(order))))
+```
+
+## Интеграция со scoring engine
+
+В текущем инженерном реестре реальный интерфейс существующего scoring engine не указан. `score(first, second)` — сменяемая точка интеграции. Не подключать внешние схемы оценивания, не проверив контракт и лицензирование.

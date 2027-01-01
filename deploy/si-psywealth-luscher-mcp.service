@@ -1,0 +1,26 @@
+[Unit]
+Description=Psywealth Luscher MCP
+After=network.target
+
+[Service]
+Type=simple
+User=si-mcp-psy
+Group=si-mcp-psy
+WorkingDirectory=/srv/si/mcp/psywealth-luscher/repository
+Environment=PSY_TRANSPORT=streamable-http
+Environment=PSY_HOST=127.0.0.1
+Environment=PSY_PORT=18102
+ExecStart=/srv/si/mcp/psywealth-luscher/venv/bin/psywealth-luscher-mcp
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/tmp
+MemoryMax=192M
+CPUQuota=25%
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target
