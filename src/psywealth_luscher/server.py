@@ -45,6 +45,8 @@ def main() -> None:
     transport = os.getenv("PSY_TRANSPORT", "stdio")
     if transport not in ("stdio", "streamable-http"):
         raise SystemExit("PSY_TRANSPORT must be stdio or streamable-http")
+    from .telemetry import install
+    install(mcp)
     mcp.run(transport=transport)
 
 
